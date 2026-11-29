@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUVYQORA BUSINESS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#182338}
+header{background:#142b52;color:white;padding:22px}
+header h1{margin:0;font-size:23px}
+header p{margin:7px 0 0;color:#d8e4f7}
+main{padding:16px;max-width:650px;margin:auto}
+nav{display:flex;gap:8px;overflow:auto;margin-bottom:16px}
+button{border:0;border-radius:9px;padding:12px;background:#1765c1;color:white;font-weight:bold}
+nav button{white-space:nowrap;background:#e0e8f4;color:#18375e}
+nav button.active{background:#1765c1;color:white}
+.panel{background:white;border-radius:13px;padding:17px;margin-bottom:14px;box-shadow:0 2px 10px #142b5210}
+h2{font-size:19px;margin-top:0}
+input{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccd5e2;border-radius:8px;font-size:16px}
+.stat{font-size:25px;font-weight:bold;color:#1765c1}
+.item{padding:10px 0;border-bottom:1px solid #e7ebf1}
+small{color:#68768a}
+</style>
+</head>
+<body>
+<header>
+<h1>AUVYQORA BUSINESS</h1>
+<p>Gérez votre commerce simplement</p>
+</header>
+<main>
+<nav>
+<button class="active" onclick="show('home',this)">Accueil</button>
+<button onclick="show('products',this)">Produits</button>
+<button onclick="show('sales',this)">Ventes</button>
+<button onclick="show('expenses',this)">Dépenses</button>
+</nav>
+<section id="home" class="page">
+<div class="panel">
+<h2>Tableau de bord</h2>
+<p>Bienvenue dans votre espace de gestion.</p>
+<p>Produits enregistrés</p><div class="stat" id="pc">0</div>
+<p>Ventes enregistrées</p><div class="stat" id="sc">0 FCFA</div>
+<p>Dépenses enregistrées</p><div class="stat" id="ec">0 FCFA</div>
+</div>
+</section>
+<section id="products" class="page" hidden>
+<div class="panel">
+<h2>Ajouter un produit</h2>
+<input id="pn" placeholder="Nom du produit">
+<input id="pp" type="number" placeholder="Prix en FCFA">
+<input id="pq" type="number" placeholder="Quantité">
+<button onclick="addProduct()">Ajouter le produit</button>
+</div>
+<div class="panel"><h2>Mes produits</h2><div id="plist"></div></div>
+</section>
+<section id="sales" class="page" hidden>
+<div class="panel">
+<h2>Enregistrer une vente</h2>
+<input id="sa" type="number" placeholder="Montant en FCFA">
+<button onclick="addAmount('sales','sa')">Enregistrer la vente</button>
+</div>
+</section>
+<section id="expenses" class="page" hidden>
+<div class="panel">
+<h2>Enregistrer une dépense</h2>
+<input id="ea" type="number" placeholder="Montant en FCFA">
+<button onclick="addAmount('expenses','ea')">Enregistrer la dépense</button>
+</div>
+</section>
+</main>
+<script>
+let products=JSON.parse(localStorage.getItem('aqproducts')||'[]');
+let sales=Number(localStorage.getItem('aqsales')||0);
+let expenses=Number(localStorage.getItem('aqexpenses')||0);
+function save(){localStorage.setItem('aqproducts',JSON.stringify(products));localStorage.setItem('aqsales',sales);localStorage.setItem('aqexpenses',expenses);render()}
+function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.hidden=true);document.getElementById(id).hidden=false;document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+function addProduct(){let n=document.getElementById('pn').value.trim(),p=Number(document.getElementById('pp').value),q=Number(document.getElementById('pq').value);if(!n||p<0||q<0){alert('Remplissez les champs correctement');return}products.push({n,p,q});document.getElementById('pn').value='';document.getElementById('pp').value='';document.getElementById('pq').value='';save()}
+function addAmount(type,id){let v=Number(document.getElementById(id).value);if(v<=0){alert('Entrez un montant valide');return}if(type==='sales')sales+=v;else expenses+=v;document.getElementById(id).value='';save();alert('Enregistrement effectué')}
+function render(){document.getElementById('pc').textContent=products.length;document.getElementById('sc').textContent=sales.toLocaleString('fr-FR')+' FCFA';document.getElementById('ec').textContent=expenses.toLocaleString('fr-FR')+' FCFA';document.getElementById('plist').innerHTML=products.map(x=>'<div class="item"><b>'+x.n.replace(/[&<>"']/g,'')+'</b><br><small>'+x.p+' FCFA · Quantité : '+x.q+'</small></div>').join('')||'Aucun produit pour le moment'}
+render();
+</script>
+</body>
+</html>
